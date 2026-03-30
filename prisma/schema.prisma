@@ -1,0 +1,134 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+enum CardType {
+  DEBIT
+  CREDIT
+}
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  TRANSFER
+}
+enum AccountStatus {
+  ACTIVE
+  INACTIVE
+  FROZEN
+  CLOSED
+}
+enum EnumUserStatus {
+  ACTIVE
+  INACTIVE // blocked by admin, cannot login
+  VERIFIED // the user has verified their email , more info (face , Id card , etc)
+  INVERIFIED // the user has not verified their email, more info (face , Id card , etc)
+}
+enum AccountType {
+  CHECKING
+  SAVINGS
+  CREDIT
+}
+enum UserRole {
+  CUSTOMER
+  ADMIN
+  SUPPORT
+}
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  passkey_hash  String
+  status EnumUserStatus @default(INVERIFIED)
+  role UserRole @default(CUSTOMER)
+  customer  Customer?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+model Customer {
+  id        String   @id @default(uuid()) 
+  user_id    String   @unique
+  user      User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  first_name String
+  last_name  String
+  date_of_birth DateTime
+  adress String 
+  country String
+  stress_address String
+  phone_number String
+  city String
+  code_postal String
+  Accounts Account[]
+  cards Card[]
+created_at DateTime @default(now())
+updated_at DateTime @updatedAt
+}
+model Account {
+  id        String   @id @default(uuid())
+  customer_id String
+  customer   Customer @relation(fields: [customer_id], references: [id], onDelete: Cascade)
+  balance   Float    @default(0)
+  account_type AccountType
+  transactions Transaction[]
+  cards Card[]
+  status AccountStatus @default(ACTIVE)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+model Transaction {
+  id        String   @id @default(uuid())
+  account_id String
+  account   Account  @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  amount    Float
+  type      TransactionType
+  status TransactionStatus @default(PENDING)
+  description String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+model Card {
+  id        String   @id @default(uuid())
+  account_id String
+  account   Account  @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  customer_id String
+  customer   Customer @relation(fields: [customer_id], references: [id], onDelete: Cascade)
+  card_number String   @unique
+  cvv String 
+  type CardType @default(CREDIT)
+  expiration_date DateTime
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+}
+
+enum RequestStatus {
+  pending
+  approved
+  rejected
+}
+
+model RegistrationRequest {
+ request_id       String        @id @default(uuid())
+  full_name        String
+  email            String        @unique
+  passkey     String
+  phone_number     String?
+
+  status           RequestStatus @default(pending)
+  rejection_reason String?
+  reviewed_by      String?
+  reviewed_at      DateTime?
+  requested_at     DateTime      @default(now())
+
+}
