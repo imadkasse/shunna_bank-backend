@@ -32,7 +32,7 @@ enum AccountStatus {
 }
 enum EnumUserStatus {
   ACTIVE
-  INACTIVE // blocked by admin, cannot login
+  INACTIVE // blocked by admin or new account can not login 
   VERIFIED // the user has verified their email , more info (face , Id card , etc)
   INVERIFIED // the user has not verified their email, more info (face , Id card , etc)
 }
@@ -71,15 +71,15 @@ model Customer {
   code_postal String
   Accounts Account[]
   cards Card[]
-created_at DateTime @default(now())
-updated_at DateTime @updatedAt
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
 }
 model Account {
   id        String   @id @default(uuid())
   customer_id String
   customer   Customer @relation(fields: [customer_id], references: [id], onDelete: Cascade)
   balance   Float    @default(0)
-  account_type AccountType
+  account_type AccountType @default(CHECKING)
   transactions Transaction[]
   cards Card[]
   status AccountStatus @default(ACTIVE)
@@ -124,7 +124,6 @@ model RegistrationRequest {
   email            String        @unique
   passkey     String
   phone_number     String?
-
   status           RequestStatus @default(pending)
   rejection_reason String?
   reviewed_by      String?

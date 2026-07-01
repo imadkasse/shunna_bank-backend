@@ -11,19 +11,16 @@ export class UsersService {
   // TODO: this accepted By Admin only , need a request to create new account
   async create(createUsersDto: CreateUserDto): Promise<User | null> {
     // hash the passkey before saving to the database
-    const hashedPasskey = bcrypt.hashSync(createUsersDto.passkey, 10);
+    const hashedPasskey = bcrypt.hashSync(createUsersDto.passKey, 10);
 
     const user = await this.prismaService.user.create({
       data: {
         email: createUsersDto.email,
         passkey_hash: hashedPasskey,
+        // role: createUsersDto.role, 
       },
     });
     return user;
-  }
-
-  findAll() {
-    return `This action returns all userss`;
   }
 
   async findOne(email: string): Promise<User | null> {
@@ -44,11 +41,26 @@ export class UsersService {
 
     return user;
   }
-  // update(id: number, updateUsersDto: UpdateUsersDto) {
-  //   return `This action updates a #id users`;
-  // }
+  async findAll(): Promise<User[]> {
+    const users = await this.prismaService.user.findMany();
+    return users;
+  }
+  async update(id: string, updateUserDto: any): Promise<User> {
+    const data: any = { ...updateUserDto };
+    if (data.passKey) {
+      data.passkey_hash = bcrypt.hashSync(data.passKey, 10);
+      delete data.passKey;
+    }
+    
+    return this.prismaService.user.update({
+      where: { id },
+      data,
+    });
+  }
 
-  remove(id: number) {
-    return `This action removes a #id users`;
+  async remove(id: string): Promise<User> {
+    return this.prismaService.user.delete({
+      where: { id },
+    });
   }
 }

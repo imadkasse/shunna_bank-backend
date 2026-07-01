@@ -1,4 +1,7 @@
+import { UserRole } from '@prisma/client';
+
 export class CreateUserDto {
   email: string;
-  passkey: string;
+  passKey: string;
+  // role: UserRole;
 }

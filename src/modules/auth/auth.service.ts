@@ -1,3 +1,4 @@
+import { CustomersService } from './../customers/services/customers.service';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 
 import { loginAuthDto } from './dto/login-auth.dto';
@@ -5,13 +6,14 @@ import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
 import * as bcrypt from 'bcrypt';
 import { JwtPayload } from './dto/jwt-pyload';
-import { CreateUserDto } from './dto/create-user.dto';
+import { CreateUserDto } from '../users/dto/create-user.dto';
 
 @Injectable()
 export class AuthService {
   constructor(
     private usersService: UsersService,
     private jwtService: JwtService,
+    private readonly customersService: CustomersService,
   ) {}
   async validateUser(email: string, passKey: string): Promise<any> {
     const user = await this.usersService.findOne(email);
@@ -31,12 +33,30 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
-
+    // if user exists but it
+    if (user.status === 'INACTIVE') {
+      throw new UnauthorizedException(
+        'your account status it`s INVERIFIED please contact the suppport the VERIFIED your account', // can improvment this message
+      );
+    }
     const payload: JwtPayload = {
       userId: user.id,
       email: user.email,
       role: user.role,
     };
+    // check if user create a customer Account
+    const customer = await this.customersService.findByUserId(user.id);
+
+    if (!customer) {
+      return {
+        accessToken: this.jwtService.sign(payload),
+        user: {
+          id: user.id,
+          email: user.email,
+        },
+        customerAccount: false,
+      };
+    }
 
     return {
       accessToken: this.jwtService.sign(payload),
@@ -55,7 +75,8 @@ export class AuthService {
 
     const newUser = await this.usersService.create({
       email: createUserDto.email,
-      passkey: createUserDto.passKey,
+      passKey: createUserDto.passKey,
+      // role: createUserDto.role,
     });
     const payload: JwtPayload = {
       userId: newUser?.id!,
@@ -72,7 +93,6 @@ export class AuthService {
     };
   }
   async getProfile(userId: string) {
-    console.log(userId);
     const user = await this.usersService.findById(userId);
     if (!user) {
       throw new UnauthorizedException('User not found');

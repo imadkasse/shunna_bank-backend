@@ -10,12 +10,12 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { MakeRequestDto } from './dtos/make-request.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard';
 import { ReviewRequestDto } from './dtos/review-request.dto';
 import { RegistrationRequestService } from './registration-request.service';
+import { AdminGuard } from '../auth/guards/admin.guard';
 
 @Controller('registration-requests')
 export class RegistrationRequestController {
@@ -29,24 +29,24 @@ export class RegistrationRequestController {
 
   // GET /registration-requests — admin
   @Get()
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
+  @UseGuards(JwtAuthGuard, AdminGuard)
   findAll() {
     return this.service.findAll();
   }
 
   // GET /registration-requests/pending — admin
   @Get('pending')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
+  @UseGuards(JwtAuthGuard, AdminGuard)
   findPending() {
     return this.service.findAllPending();
   }
 
   // PATCH /registration-requests/:id/review — admin
   @Patch(':id/review')
-  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
+  @UseGuards(JwtAuthGuard, AdminGuard)
   reviewRequest(
     @Param('id') id: string,
     @Body() dto: ReviewRequestDto,

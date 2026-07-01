@@ -10,8 +10,9 @@ import {
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { loginAuthDto } from './dto/login-auth.dto';
-import { CreateUserDto } from './dto/create-user.dto';
+
 import { JwtAuthGuard } from './guards/jwt.guard';
+import { CreateUserDto } from '../users/dto/create-user.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -30,7 +31,6 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   async getProfile(@Request() req: any) {
     const userId = req.user.id;
-
     return this.authService.getProfile(userId);
   }
 }

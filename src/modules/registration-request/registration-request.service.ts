@@ -37,7 +37,7 @@ export class RegistrationRequestService {
       throw new BadRequestException('This email is already registered');
     }
 
-    const passkey = await bcrypt.hash(dto.passKey, 12);
+    const passkey = await bcrypt.hash(dto.passKey, 10);
 
     const request = await this.prisma.registrationRequest.create({
       data: {
@@ -53,7 +53,6 @@ export class RegistrationRequestService {
         phone_number: true,
         status: true,
         requested_at: true,
-        // passkey_hash never returned
       },
     });
 
@@ -65,6 +64,7 @@ export class RegistrationRequestService {
 
   // ─────────────────────────────────────────
   //  reviewRequest — admin only
+  // after the process if reject send email to customer with rejection_reason
   // ─────────────────────────────────────────
   async reviewRequest(
     requestId: string,
@@ -109,23 +109,19 @@ export class RegistrationRequestService {
     // ── APPROVED — atomic: user created or nothing created ──
     await this.prisma.$transaction(async (tx) => {
       // hash the passkey
-      const passkeyHash = await bcrypt.hash(request.passkey, 12);
-      await tx.user.create({
+
+      const newUser = await tx.user.create({
         data: {
           email: request.email,
-          passkey_hash: passkeyHash,
+          passkey_hash: request.passkey,
           status: 'INVERIFIED',
           role: 'CUSTOMER',
         },
       });
 
-      await tx.registrationRequest.update({
+      // deleted 
+      await tx.registrationRequest.delete({
         where: { request_id: requestId },
-        data: {
-          status: 'approved',
-          reviewed_by: adminUserId,
-          reviewed_at: new Date(),
-        },
       });
     });
 
@@ -143,6 +139,7 @@ export class RegistrationRequestService {
         request_id: true,
         full_name: true,
         email: true,
+        // passkey: true,
         phone_number: true,
         requested_at: true,
       },
@@ -157,6 +154,7 @@ export class RegistrationRequestService {
         full_name: true,
         email: true,
         status: true,
+        // passkey: true,
         rejection_reason: true,
         requested_at: true,
         reviewed_at: true,

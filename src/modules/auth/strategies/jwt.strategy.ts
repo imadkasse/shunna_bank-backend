@@ -16,7 +16,6 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
       secretOrKey: configService.jwtSecret,
-      
     });
   }
 
@@ -26,8 +25,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       select: {
         id: true,
         email: true,
-        passkey_hash: true,
-        // role: true,
+        role: true,
       },
     });
     return user;
