@@ -7,6 +7,7 @@ import { RegistrationRequestModule } from './modules/registration-request/regist
 import { CustomersModule } from './modules/customers/customers.module';
 import { CardsModule } from './modules/cards/cards.module';
 import { TransactionsModule } from './modules/transactions/transactions.module';
+import { AppController } from './app.controller';
 
 @Module({
   imports: [

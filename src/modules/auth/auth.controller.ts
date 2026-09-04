@@ -33,4 +33,14 @@ export class AuthController {
     const userId = req.user.id;
     return this.authService.getProfile(userId);
   }
+  @Post('change-password')
+  @UseGuards(JwtAuthGuard)
+  async updatePassword(
+    @Request() req: any,
+    @Body() body: { newPassword: string; oldPassword: string },
+  ) {
+    const userId = req.user.id;
+    const { newPassword, oldPassword } = body;
+    return this.authService.updatePassword(userId, newPassword, oldPassword);
+  }
 }

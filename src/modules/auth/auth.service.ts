@@ -100,5 +100,28 @@ export class AuthService {
     const { passkey_hash, ...result } = user;
     return result;
   }
+  // password=>passkey_hash
+  async updatePassword(
+    userId: string,
+    newPassword: string,
+    oldpassword: string,
+  ) {
+    const user = await this.usersService.findById(userId);
+    if (!user) {
+      throw new UnauthorizedException('User not found');
+    }
+    const isOldPasswordValid = await bcrypt.compare(
+      oldpassword,
+      user.passkey_hash!,
+    );
+    if (!isOldPasswordValid) {
+      throw new UnauthorizedException('Old password is incorrect');
+    }
+    const updatedUser = await this.usersService.update(userId, {
+      passKey: newPassword,
+    });
+    const { passkey_hash, ...result } = updatedUser;
+    return result;
+  }
   // TODO : add table requests , after mark from admin call register
 }
